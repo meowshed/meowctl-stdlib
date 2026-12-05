@@ -68,6 +68,7 @@ def install_pkg(ctx, name, version, **kwargs):
 
     if tap:
         ctx.run("brew", ["tap", tap])
+
         # Homebrew 7 refuses to load a formula or cask from a third-party tap
         # until the tap is trusted, so `brew install` below would fail.
         # Declaring tap= is the caller's decision to trust it.
