@@ -264,6 +264,13 @@ jobs:
           install -m755 target/release/meowctl "$HOME/.local/bin/meowctl"
           echo "MEOWCTL_BIN=$HOME/.local/bin/meowctl" >> "$GITHUB_ENV"
 
+      # The runner image's Homebrew index offers a mise older than 2026.12.2,
+      # whose Homebrew build can't reach Sigstore over TLS 1.3 and so fails
+      # every attested install. Updating the index makes the mise component
+      # install a current one.
+      - name: Update Homebrew
+        run: brew update
+
       - name: Smoke test (brew)
         env:
           STDLIB_PATH: ${{ github.workspace }}/stdlib
