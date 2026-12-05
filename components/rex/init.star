@@ -7,6 +7,10 @@
 # cask for it. The app updates itself through Sparkle, so upgrade leaves it alone.
 # Linux: the server only, through the official install script, which adds the
 # Rex repository to the system package manager.
+#
+# On macOS the CLI is linked into ~/.local/bin, because Rex looks for `rex`
+# there when it connects to this Mac over SSH, and an SSH shell has no PATH
+# into the app bundle.
 
 platforms = ["macos", "linux"]
 
@@ -49,14 +53,19 @@ def _linux_unpkg():
     elif p.distro == "alpine" or p.distro_like == "alpine":
         unpkg(manager = "apk", name = "rex")
 
+def _link_cli(ctx):
+    d = ctx.home + "/.local/bin"
+    ctx.mkdir(d)
+    ctx.run("ln", ["-sfn", _CLI, d + "/rex"])
+
 def install(ctx):
     p = platform()
     if p.os == "macos":
-        if ctx.file_exists(_APP):
-            return
-        r = ctx.run("bash", ["-c", _MACOS_INSTALL])
-        if r.exit_code != 0:
-            fail("rex: install failed: " + r.stderr)
+        if not ctx.file_exists(_APP):
+            r = ctx.run("bash", ["-c", _MACOS_INSTALL])
+            if r.exit_code != 0:
+                fail("rex: install failed: " + r.stderr)
+        _link_cli(ctx)
     elif p.os == "linux":
         ctx.run("bash", ["-c", _LINUX_INSTALL], interactive = True)
 
@@ -71,6 +80,7 @@ def upgrade(ctx):
     p = platform()
     if p.os == "macos":
         ctx.log("rex: Rex.app updates itself; check with Rex > Check for Updates")
+        _link_cli(ctx)
     elif p.os == "linux":
         # The script upgrades an installed Rex, as the Rex docs on upgrading say.
         ctx.run("bash", ["-c", _LINUX_INSTALL], interactive = True)
@@ -78,6 +88,7 @@ def upgrade(ctx):
 def uninstall(ctx):
     p = platform()
     if p.os == "macos":
+        ctx.remove_symlink(ctx.home + "/.local/bin/rex")
         ctx.run("rm", ["-rf", _APP])
     elif p.os == "linux":
         _linux_unpkg()
