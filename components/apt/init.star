@@ -29,8 +29,10 @@ distros = ["ubuntu", "debian"]
 pm_name = "apt"
 
 def install(ctx):
-    # apt is a system PM — always present on supported distros; nothing to install.
-    pass
+    # apt is a system PM — always present on supported distros. Its package
+    # index can be missing or stale, though, on a fresh machine or a CI image,
+    # and then every install_pkg fails with exit 100, so refresh it once.
+    ctx.run("sudo", ["apt-get", "update", "-y"], interactive = True)
 
 def verify(ctx):
     ctx.run("apt-get", ["--version"])
@@ -73,10 +75,10 @@ def add_repo(ctx, **kwargs):
         ctx.run("sudo", ["apt-get", "update", "-y"], interactive = True)
 
 def install_pkg(ctx, name, version, **kwargs):
-    if version:
-        ctx.run("sudo", ["apt-get", "install", "-y", "%s=%s" % (name, version)], interactive = True)
-    else:
-        ctx.run("sudo", ["apt-get", "install", "-y", name], interactive = True)
+    spec = "%s=%s" % (name, version) if version else name
+    r = ctx.run("sudo", ["apt-get", "install", "-y", spec], interactive = True)
+    if r.exit_code != 0:
+        fail("apt: `apt-get install %s` exited %d" % (spec, r.exit_code))
 
 def update(ctx):
     ctx.run("sudo", ["apt-get", "update", "-y"], interactive = True)
