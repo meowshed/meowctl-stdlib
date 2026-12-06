@@ -76,11 +76,24 @@ def install(ctx):
     if result.exit_code != 0:
         ctx.run("sudo", ["sh", "-c", "echo '%s' >> /etc/shells" % fish], interactive = True)
 
-    # Set fish as the default shell for the current user. chsh authenticates
-    # the user, so it needs the real terminal.
-    ctx.run("chsh", ["-s", fish], interactive = True)
+    # Set fish as the default shell for the current user, unless it already
+    # is: chsh asks for the password every time, even when it changes nothing.
+    # It authenticates the user, so it needs the real terminal.
+    if _login_shell(ctx) != fish:
+        ctx.run("chsh", ["-s", fish], interactive = True)
 
     _install_fisher(ctx)
+
+def _login_shell(ctx):
+    # The shell the account database records, which is what chsh changes;
+    # $SHELL is only what the current session was started with.
+    user = ctx.env("USER")
+    if platform().os == "macos":
+        r = ctx.run("dscl", [".", "-read", "/Users/" + user, "UserShell"])
+        return r.stdout.replace("UserShell:", "").strip() if r.exit_code == 0 else ""
+    r = ctx.run("getent", ["passwd", user])
+    fields = r.stdout.strip().split(":")
+    return fields[-1] if r.exit_code == 0 and len(fields) >= 7 else ""
 
 def upgrade(ctx):
     p = platform()
