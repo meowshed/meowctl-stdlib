@@ -75,7 +75,9 @@ def add_repo(ctx, **kwargs):
         ctx.run("sudo", ["apt-get", "update", "-y"], interactive = True)
 
 def install_pkg(ctx, name, version, **kwargs):
-    spec = "%s=%s" % (name, version) if version else name
+    # uppkg() without update_pkg calls this with "latest", which apt has no
+    # name for: a bare name installs or upgrades to the newest version.
+    spec = "%s=%s" % (name, version) if version and version != "latest" else name
     r = ctx.run("sudo", ["apt-get", "install", "-y", spec], interactive = True)
     if r.exit_code != 0:
         fail("apt: `apt-get install %s` exited %d" % (spec, r.exit_code))
