@@ -8,7 +8,7 @@
 
 after = [
     # terminal
-    "@stdlib//components/ghostty",
+    "@stdlib//components/rex",
     "@stdlib//components/fonts",
     # file management
     "@stdlib//components/keka",
