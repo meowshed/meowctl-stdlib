@@ -28,7 +28,7 @@ Package manager components and curated tool bundles for macOS and Linux.
 | Bundle | Components |
 |--------|-----------|
 | `modern-shell` | fish, starship, zoxide, atuin, fzf, bat, eza, ripgrep, fd, zellij, neovim, jq, yq, btop, dust, duf, sd, dasel, miller, glow, tealdeer, navi, watchexec, gum, direnv, age, gpg, openssl, mkcert, openssh |
-| `modern-macos` | ghostty, fonts, keka, maccy, caffeine, mole |
+| `modern-macos` | rex, fonts, keka, maccy, caffeine, mole |
 | `github` | git, lazygit, delta, forgit, gh, git_lfs, act |
 
 ### Individual components
