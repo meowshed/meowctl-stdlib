@@ -16,8 +16,8 @@ _FONTS = [
     "font-fira-code-nerd-font",
     "font-fira-sans",
     "font-inconsolata-nerd-font",
-    "font-jetbrains-mono",
-    "font-jetbrains-mono-nerd-font",
+    "font-maple-mono-nf",
+    "font-monaspace-nf",
 ]
 
 def install(ctx):
