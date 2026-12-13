@@ -105,11 +105,14 @@ def shell(ctx):
 
     # Prepend /opt/homebrew/bin so that brew-installed tools (e.g. bash 5,
     # gnu coreutils) shadow the macOS BSD versions picked up from /usr/bin.
-    # fish_add_path -m prepends and deduplicates.
+    # fish_add_path -m prepends and deduplicates; POSIX shells guard each entry
+    # so nested shells do not accumulate duplicates.
     if ctx.shell == "fish":
         ctx.emit("fish_add_path -m /opt/homebrew/bin /opt/homebrew/sbin")
-    elif ctx.shell in ("bash", "zsh"):
-        ctx.emit('export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"')
+    elif ctx.shell in ("bash", "zsh", "posix"):
+        ctx.emit('case ":$PATH:" in *:/opt/homebrew/sbin:*) ;; *) PATH="/opt/homebrew/sbin${PATH:+:$PATH}" ;; esac')
+        ctx.emit('case ":$PATH:" in *:/opt/homebrew/bin:*) ;; *) PATH="/opt/homebrew/bin${PATH:+:$PATH}" ;; esac')
+        ctx.emit("export PATH")
 
 def interrogate(ctx):
     formula_result = ctx.run("brew", ["list", "--formula", "--full-name"])
